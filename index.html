@@ -1,782 +1,766 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2775.3">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- iOS 加入主畫面後全螢幕顯示 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="資訊看板">
+  <title>iPad 橫向資訊看板</title>
+  <style>
+    * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0d0f12;
+      color: #f0f4f8;
+      font-family: -apple-system, "PingFang TC", "Heiti TC", sans-serif;
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* 主容器：左右雙欄 */
+    .dashboard {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: row;
+      flex-direction: row;
+      width: 100%;
+      height: 100%;
+      padding: 28px 30px 24px 30px;
+    }
+
+    /* ====== 左側欄：時間、倒數、天氣 ====== */
+    .left-col {
+      width: 375px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      margin-right: 26px;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+    }
+
+    .top-bar {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      -webkit-align-items: baseline;
+      align-items: baseline;
+      border-bottom: 1px solid #252a33;
+      padding-bottom: 12px;
+    }
+
+    .date-text {
+      font-size: 20px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .location-text {
+      font-size: 18px;
+      color: #94a3b8;
+    }
+
+    /* 時鐘 */
+    .clock-section {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .time-main {
+      font-size: 96px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 2px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-seconds {
+      font-size: 30px;
+      font-weight: 400;
+      color: #64748b;
+      margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 目標倒數日卡片 */
+    .countdown-card {
+      background-color: #161a20;
+      border: 1px solid #252a33;
+      border-left: 5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+
+    .countdown-label {
+      font-size: 14px;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .countdown-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .countdown-target-date {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .countdown-number-box {
+      text-align: right;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+
+    .countdown-days {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-unit {
+      font-size: 18px;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+
+    /* 天氣卡片 */
+    .weather-card {
+      background-color: #161a20;
+      border: 1px solid #252a33;
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    .weather-top {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      -webkit-align-items: center;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #252a33;
+    }
+
+    .weather-main {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+
+    .weather-icon {
+      font-size: 48px;
+      margin-right: 14px;
+      line-height: 1;
+    }
+
+    .weather-temp {
+      font-size: 48px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .weather-desc {
+      font-size: 20px;
+      color: #cbd5e1;
+      text-align: right;
+    }
+
+    .weather-bottom {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      padding-top: 14px;
+    }
+
+    .weather-stat-label {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .weather-stat-val {
+      font-size: 18px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .weather-updated {
+      font-size: 12px;
+      color: #475569;
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    /* ====== 右側欄：台股 / 美股前10大成交量 ====== */
+    .right-col {
+      -webkit-flex: 1;
+      flex: 1;
+      background-color: #161a20;
+      border: 1px solid #252a33;
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stock-header {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      -webkit-align-items: center;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #252a33;
+    }
+
+    .tab-group {
+      display: -webkit-flex;
+      display: flex;
+    }
+
+    .tab-btn {
+      font-size: 18px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      color: #94a3b8;
+      background-color: transparent;
+      border: 1px solid transparent;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background-color: #252a33;
+      border-color: #38bdf8;
+    }
+
+    .stock-meta {
+      font-size: 13px;
+      color: #64748b;
+      text-align: right;
+    }
+
+    /* 表格區塊 */
+    .stock-table-wrap {
+      -webkit-flex: 1;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    table.stock-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.stock-table th {
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      text-align: right;
+      padding: 6px 6px 10px 6px;
+      border-bottom: 1px solid #252a33;
+    }
+
+    table.stock-table th.align-left,
+    table.stock-table td.align-left {
+      text-align: left;
+    }
+
+    table.stock-table td {
+      font-size: 17px;
+      padding: 11px 6px;
+      text-align: right;
+      border-bottom: 1px solid #1e232b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.stock-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rank-num {
+      display: inline-block;
+      width: 24px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .stock-code {
+      font-weight: 700;
+      color: #ffffff;
+      margin-right: 6px;
+    }
+
+    .stock-name {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .price-text {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .vol-text {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* 漲跌顏色 */
+    .color-red { color: #f87171; }
+    .color-green { color: #4ade80; }
+    .color-flat { color: #94a3b8; }
+
+    .loading-row {
+      text-align: center !important;
+      color: #64748b;
+      padding: 80px 0 !important;
+      font-size: 18px;
+    }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="zh-Hant"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- iOS 加入主畫面後全螢幕顯示 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-capable" content="yes"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-title" content="資訊看板"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;iPad 橫向資訊看板&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>html, body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: #0d0f12;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #f0f4f8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, "PingFang TC", "Heiti TC", sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-user-select: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>user-select: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 主容器：左右雙欄 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.dashboard {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex-direction: row;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: row;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 28px 30px 24px 30px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ====== 左側欄：時間、倒數、天氣 ====== */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.left-col {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 375px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-right: 26px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex-shrink: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-shrink: 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.top-bar {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-align-items: baseline;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: baseline;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-text {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.location-text {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 時鐘 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.clock-section {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.time-main {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 96px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 2px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.time-seconds {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 30px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 400;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-left: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 目標倒數日卡片 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: #161a20;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-left: 5px solid #38bdf8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px 22px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #38bdf8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-title {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-target-date {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-number-box {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-left: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-days {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 52px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #38bdf8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.countdown-unit {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-left: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 天氣卡片 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: #161a20;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px 22px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-top {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-main {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-icon {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 48px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-right: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-temp {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 48px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-desc {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-bottom {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-top: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-stat-label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-stat-val {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weather-updated {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #475569;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* ====== 右側欄：台股 / 美股前10大成交量 ====== */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.right-col {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: #161a20;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px 22px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stock-header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab-group {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: -webkit-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: transparent;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid transparent;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-right: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab-btn.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background-color: #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: #38bdf8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stock-meta {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 表格區塊 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stock-table-wrap {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-collapse: collapse;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>table-layout: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table th {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 6px 10px 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid #252a33;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table th.align-left,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table td.align-left {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: left;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table td {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 17px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 11px 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid #1e232b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-overflow: ellipsis;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table.stock-table tr:last-child td {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.rank-num {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stock-code {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-right: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stock-name {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.price-text {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.vol-text {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* 漲跌顏色 */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.color-red { color: #f87171; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.color-green { color: #4ade80; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.color-flat { color: #94a3b8; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.loading-row {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center !important;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 80px 0 !important;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="dashboard"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 左側欄 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="left-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- 1. 日期與城市 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="top-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="date-text" id="date"&gt;載入中...&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="location-text" id="city-name"&gt;高雄市&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- 2. 時鐘 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="clock-section"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="time-main" id="clock"&gt;00:00&lt;/span&gt;&lt;span class="time-seconds" id="seconds"&gt;00&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- 3. 目標倒數日 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="countdown-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="countdown-label" id="cd-label"&gt;距離目標還有&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="countdown-title" id="cd-title"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="countdown-target-date" id="cd-date"&gt;---- / -- / --&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="countdown-number-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="countdown-days" id="cd-days"&gt;--&lt;/span&gt;&lt;span class="countdown-unit" id="cd-unit"&gt;天&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- 4. 天氣 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="weather-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="weather-top"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="weather-main"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-icon" id="w-icon"&gt;⛅&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-temp" id="w-temp"&gt;--°C&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="weather-desc" id="w-desc"&gt;取得天氣中...&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="weather-bottom"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-stat-label"&gt;今日高 / 低溫&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-stat-val" id="w-range"&gt;--° / --°&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="text-align: right;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-stat-label"&gt;降雨機率&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="weather-stat-val" id="w-rain"&gt;--%&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="weather-updated" id="w-updated"&gt;等待更新&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 右側欄：台股 / 美股前10大成交量 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="right-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stock-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="tab-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tab-btn active" id="tab-tw" onclick="switchTab('tw', true)"&gt;台股前10大成交量&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tab-btn" id="tab-us" onclick="switchTab('us', true)"&gt;美股前10大成交量&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stock-meta" id="stock-updated"&gt;載入中...&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stock-table-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;table class="stock-table"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th class="align-left" style="width: 44%;"&gt;代號 / 名稱&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th style="width: 18%;"&gt;最新價&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th style="width: 18%;"&gt;漲跌&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th style="width: 20%;" id="vol-header"&gt;成交量(張)&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;tbody id="stock-tbody"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;td colspan="4" class="loading-row"&gt;正在取得市場資料...&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/tbody&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 個人化設定（可依需求自行修改） ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var CONFIG = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cityName: '高雄市',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>lat: 22.6273,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>lon: 120.3014,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>countdown: {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>title: '2027 東京馬拉松',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>year: 2027,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>month: 3,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>day: 7</p>
-<p class="p1"><span class="Apple-converted-space">      </span>},</p>
-<p class="p1"><span class="Apple-converted-space">      </span>autoSwitchSeconds: 15 // 台股與美股自動輪播秒數</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var lastRenderedDay = -1;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 股市資料狀態</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var currentTab = 'tw';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var stockData = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tw: null,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>us: null</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var stockUpdatedText = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tw: '台股更新中...',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>us: '美股更新中...'</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>var autoSwitchTimer = null;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function padZero(num) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return num &lt; 10 ? '0' + num : '' + num;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function formatNumber(num) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var str = '' + Math.round(num);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 1. 倒數日 ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function updateCountdown() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var target = new Date(CONFIG.countdown.year, CONFIG.countdown.month - 1, CONFIG.countdown.day);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('cd-title').innerHTML = CONFIG.countdown.title;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('cd-date').innerHTML =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>CONFIG.countdown.year + ' / ' + padZero(CONFIG.countdown.month) + ' / ' + padZero(CONFIG.countdown.day);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (diffDays &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-label').innerHTML = '距離目標還有';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-days').innerHTML = diffDays;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-unit').innerHTML = '天';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else if (diffDays === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-label').innerHTML = '目標日就是今天！';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-days').innerHTML = 'DAY';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-unit').innerHTML = '0';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-label').innerHTML = '目標日已過';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-days').innerHTML = Math.abs(diffDays);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('cd-unit').innerHTML = '天';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 2. 時鐘與日期 ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function updateClock() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var year = now.getFullYear();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var month = now.getMonth() + 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var day = now.getDate();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var weekday = WEEKDAYS[now.getDay()];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('date').innerHTML = year + '/' + padZero(month) + '/' + padZero(day) + ' ' + weekday;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('clock').innerHTML = padZero(now.getHours()) + ':' + padZero(now.getMinutes());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('seconds').innerHTML = padZero(now.getSeconds());</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (day !== lastRenderedDay) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>lastRenderedDay = day;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>updateCountdown();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 3. 天氣（Open-Meteo） ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function parseWeatherCode(code) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code === 0) return { icon: '☀️', text: '晴朗無雲' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code === 1 || code === 2) return { icon: '⛅', text: '晴時多雲' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code === 3) return { icon: '☁️', text: '陰天' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code === 45 || code === 48) return { icon: '🌫️', text: '起霧' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code &gt;= 51 &amp;&amp; code &lt;= 55) return { icon: '🌦️', text: '毛毛雨' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code &gt;= 61 &amp;&amp; code &lt;= 65) return { icon: '🌧️', text: '下雨' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code &gt;= 80 &amp;&amp; code &lt;= 82) return { icon: '🌦️', text: '陣雨' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (code &gt;= 95) return { icon: '⛈️', text: '雷陣雨' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return { icon: '⛅', text: '多雲' };</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function fetchWeather() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat +</p>
-<p class="p1"><span class="Apple-converted-space">                </span>'&amp;longitude=' + CONFIG.lon +</p>
-<p class="p1"><span class="Apple-converted-space">                </span>'&amp;current_weather=true' +</p>
-<p class="p1"><span class="Apple-converted-space">                </span>'&amp;daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max' +</p>
-<p class="p1"><span class="Apple-converted-space">                </span>'&amp;timezone=Asia%2FTaipei';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>var xhr = new XMLHttpRequest();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>xhr.open('GET', url, true);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>xhr.onreadystatechange = function () {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (xhr.readyState === 4 &amp;&amp; xhr.status === 200) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var data = JSON.parse(xhr.responseText);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var current = data.current_weather;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var daily = data.daily;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var info = parseWeatherCode(current.weathercode);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-icon').innerHTML = info.icon;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-temp').innerHTML = Math.round(current.temperature) + '°C';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-desc').innerHTML = info.text;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>var maxT = Math.round(daily.temperature_2m_max[0]);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var minT = Math.round(daily.temperature_2m_min[0]);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var rainProb = daily.precipitation_probability_max[0];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-range').innerHTML = maxT + '° / ' + minT + '°';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-rain').innerHTML = (rainProb !== null ? rainProb : '--') + '%';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>var now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('w-updated').innerHTML = '更新：' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());</p>
-<p class="p1"><span class="Apple-converted-space">          </span>} catch (e) {}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>xhr.send();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 4. 跨網域 XHR 工具（含備援代理） ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function fetchWithProxy(targetUrl, onSuccess, onError) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var proxies = [</p>
-<p class="p1"><span class="Apple-converted-space">        </span>'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>'https://corsproxy.io/?' + encodeURIComponent(targetUrl)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>function tryProxy(index) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (index &gt;= proxies.length) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>onError();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>var xhr = new XMLHttpRequest();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.open('GET', proxies[index], true);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.timeout = 12000;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.onreadystatechange = function () {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (xhr.readyState === 4) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (xhr.status === 200 &amp;&amp; xhr.responseText) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>var parsed = JSON.parse(xhr.responseText);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>onSuccess(parsed);</p>
-<p class="p1"><span class="Apple-converted-space">              </span>} catch (e) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tryProxy(index + 1);</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>tryProxy(index + 1);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.onerror = function () { tryProxy(index + 1); };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.ontimeout = function () { tryProxy(index + 1); };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xhr.send();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>tryProxy(0);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 抓取台股前 10 大成交量（臺灣證交所 OpenAPI）</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function fetchTWStocks() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var twseUrl = 'https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX20';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fetchWithProxy(twseUrl, function (data) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (data &amp;&amp; data.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var list = [];</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var limit = data.length &lt; 10 ? data.length : 10;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>for (var i = 0; i &lt; limit; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var item = data[i];</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var shares = parseInt((item.TradeVolume || '0').replace(/,/g, ''), 10);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var lots = Math.round(shares / 1000); // 股數換算為張數</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var dir = item.Dir || '';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var changeVal = item.Change || '0.00';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var sign = '';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var colorClass = 'color-flat';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (dir.indexOf('+') !== -1) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>sign = '+';</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass = 'color-red'; // 台股紅漲</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else if (dir.indexOf('-') !== -1) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>sign = '-';</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass = 'color-green'; // 台股綠跌</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>list.push({</p>
-<p class="p1"><span class="Apple-converted-space">              </span>rank: i + 1,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>code: item.Code || '',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>name: item.Name || '',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>price: item.ClosingPrice || '--',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>changeStr: sign + changeVal,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass: colorClass,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>volumeStr: formatNumber(lots)</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>stockData.tw = list;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>stockUpdatedText.tw = '證交所更新 ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (currentTab === 'tw') renderStockTable();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}, function () {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>stockUpdatedText.tw = '台股連線逾時，稍後重試';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (currentTab === 'tw') renderStockTable();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 抓取美股前 10 大成交量（Yahoo Finance Most Actives）</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function fetchUSStocks() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var yahooUrl = 'https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?scrIds=most_actives&amp;count=10';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fetchWithProxy(yahooUrl, function (data) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (data &amp;&amp; data.finance &amp;&amp; data.finance.result &amp;&amp; data.finance.result[0] &amp;&amp; data.finance.result[0].quotes) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var quotes = data.finance.result[0].quotes;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var list = [];</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var limit = quotes.length &lt; 10 ? quotes.length : 10;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>for (var i = 0; i &lt; limit; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var q = quotes[i];</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var pct = q.regularMarketChangePercent || 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var price = q.regularMarketPrice !== undefined ? q.regularMarketPrice.toFixed(2) : '--';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var volM = q.regularMarketVolume ? (q.regularMarketVolume / 1000000).toFixed(1) + 'M' : '--';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var colorClass = 'color-flat';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>var sign = '';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (pct &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>sign = '+';</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass = 'color-green'; // 美股綠漲</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else if (pct &lt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass = 'color-red'; // 美股紅跌</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>list.push({</p>
-<p class="p1"><span class="Apple-converted-space">              </span>rank: i + 1,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>code: q.symbol || '',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>name: q.shortName || q.longName || '',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>price: price,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>changeStr: sign + pct.toFixed(2) + '%',</p>
-<p class="p1"><span class="Apple-converted-space">              </span>colorClass: colorClass,</p>
-<p class="p1"><span class="Apple-converted-space">              </span>volumeStr: volM</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>stockData.us = list;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>var now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>stockUpdatedText.us = '美股更新 ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (currentTab === 'us') renderStockTable();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}, function () {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>stockUpdatedText.us = '美股連線逾時，稍後重試';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (currentTab === 'us') renderStockTable();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 渲染表格</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderStockTable() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var tbody = document.getElementById('stock-tbody');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>var list = stockData[currentTab];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('stock-updated').innerHTML = stockUpdatedText[currentTab];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('vol-header').innerHTML = currentTab === 'tw' ? '成交量(張)' : '成交量(股)';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!list || list.length === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tbody.innerHTML = '&lt;tr&gt;&lt;td colspan="4" class="loading-row"&gt;' + stockUpdatedText[currentTab] + '&lt;/td&gt;&lt;/tr&gt;';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>var html = '';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (var i = 0; i &lt; list.length; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>var row = list[i];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>html += '&lt;tr&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">          </span>'&lt;td class="align-left"&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'&lt;span class="rank-num"&gt;' + row.rank + '&lt;/span&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'&lt;span class="stock-code"&gt;' + row.code + '&lt;/span&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'&lt;span class="stock-name"&gt;' + row.name + '&lt;/span&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">          </span>'&lt;/td&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">          </span>'&lt;td class="price-text"&gt;' + row.price + '&lt;/td&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">          </span>'&lt;td class="' + row.colorClass + '"&gt;' + row.changeStr + '&lt;/td&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">          </span>'&lt;td class="vol-text"&gt;' + row.volumeStr + '&lt;/td&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">        </span>'&lt;/tr&gt;';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tbody.innerHTML = html;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 切換頁籤（manual = true 時重置自動輪播計時器）</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function switchTab(tab, manual) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>currentTab = tab;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('tab-tw').className = tab === 'tw' ? 'tab-btn active' : 'tab-btn';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('tab-us').className = tab === 'us' ? 'tab-btn active' : 'tab-btn';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderStockTable();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (manual) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>resetAutoSwitch();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function resetAutoSwitch() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (autoSwitchTimer) clearInterval(autoSwitchTimer);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>autoSwitchTimer = setInterval(function () {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>switchTab(currentTab === 'tw' ? 'us' : 'tw', false);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}, CONFIG.autoSwitchSeconds * 1000);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ====== 初始化 ======</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('city-name').innerHTML = CONFIG.cityName;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>updateClock();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>fetchWeather();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>fetchTWStocks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>fetchUSStocks();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>resetAutoSwitch();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>setInterval(updateClock, 1000);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setInterval(fetchWeather, 1800000); <span class="Apple-converted-space">  </span>// 每 30 分鐘更新天氣</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setInterval(fetchTWStocks, 900000); <span class="Apple-converted-space">  </span>// 每 15 分鐘更新台股</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setInterval(fetchUSStocks, 900000); <span class="Apple-converted-space">  </span>// 每 15 分鐘更新美股</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+  <div class="dashboard">
+    <!-- 左側欄 -->
+    <div class="left-col">
+      <!-- 1. 日期與城市 -->
+      <div class="top-bar">
+        <div class="date-text" id="date">載入中...</div>
+        <div class="location-text" id="city-name">高雄市</div>
+      </div>
+
+      <!-- 2. 時鐘 -->
+      <div class="clock-section">
+        <span class="time-main" id="clock">00:00</span><span class="time-seconds" id="seconds">00</span>
+      </div>
+
+      <!-- 3. 目標倒數日 -->
+      <div class="countdown-card">
+        <div>
+          <div class="countdown-label" id="cd-label">距離目標還有</div>
+          <div class="countdown-title" id="cd-title">--</div>
+          <div class="countdown-target-date" id="cd-date">---- / -- / --</div>
+        </div>
+        <div class="countdown-number-box">
+          <span class="countdown-days" id="cd-days">--</span><span class="countdown-unit" id="cd-unit">天</span>
+        </div>
+      </div>
+
+      <!-- 4. 天氣 -->
+      <div class="weather-card">
+        <div class="weather-top">
+          <div class="weather-main">
+            <div class="weather-icon" id="w-icon">⛅</div>
+            <div class="weather-temp" id="w-temp">--°C</div>
+          </div>
+          <div class="weather-desc" id="w-desc">取得天氣中...</div>
+        </div>
+        <div class="weather-bottom">
+          <div>
+            <div class="weather-stat-label">今日高 / 低溫</div>
+            <div class="weather-stat-val" id="w-range">--° / --°</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="weather-stat-label">降雨機率</div>
+            <div class="weather-stat-val" id="w-rain">--%</div>
+          </div>
+        </div>
+        <div class="weather-updated" id="w-updated">等待更新</div>
+      </div>
+    </div>
+
+    <!-- 右側欄：台股 / 美股前10大成交量 -->
+    <div class="right-col">
+      <div class="stock-header">
+        <div class="tab-group">
+          <div class="tab-btn active" id="tab-tw" onclick="switchTab('tw', true)">台股前10大成交量</div>
+          <div class="tab-btn" id="tab-us" onclick="switchTab('us', true)">美股前10大成交量</div>
+        </div>
+        <div class="stock-meta" id="stock-updated">載入中...</div>
+      </div>
+
+      <div class="stock-table-wrap">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th class="align-left" style="width: 44%;">代號 / 名稱</th>
+              <th style="width: 18%;">最新價</th>
+              <th style="width: 18%;">漲跌</th>
+              <th style="width: 20%;" id="vol-header">成交量(張)</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tbody">
+            <tr>
+              <td colspan="4" class="loading-row">正在取得市場資料...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 個人化設定（可依需求自行修改） ======
+    var CONFIG = {
+      cityName: '高雄市',
+      lat: 22.6273,
+      lon: 120.3014,
+      countdown: {
+        title: '2027 東京馬拉松',
+        year: 2027,
+        month: 3,
+        day: 7
+      },
+      autoSwitchSeconds: 15 // 台股與美股自動輪播秒數
+    };
+
+    var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    var lastRenderedDay = -1;
+
+    // 股市資料狀態
+    var currentTab = 'tw';
+    var stockData = {
+      tw: null,
+      us: null
+    };
+    var stockUpdatedText = {
+      tw: '台股更新中...',
+      us: '美股更新中...'
+    };
+    var autoSwitchTimer = null;
+
+    function padZero(num) {
+      return num < 10 ? '0' + num : '' + num;
+    }
+
+    function formatNumber(num) {
+      var str = '' + Math.round(num);
+      return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // ====== 1. 倒數日 ======
+    function updateCountdown() {
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var target = new Date(CONFIG.countdown.year, CONFIG.countdown.month - 1, CONFIG.countdown.day);
+      var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+
+      document.getElementById('cd-title').innerHTML = CONFIG.countdown.title;
+      document.getElementById('cd-date').innerHTML =
+        CONFIG.countdown.year + ' / ' + padZero(CONFIG.countdown.month) + ' / ' + padZero(CONFIG.countdown.day);
+
+      if (diffDays > 0) {
+        document.getElementById('cd-label').innerHTML = '距離目標還有';
+        document.getElementById('cd-days').innerHTML = diffDays;
+        document.getElementById('cd-unit').innerHTML = '天';
+      } else if (diffDays === 0) {
+        document.getElementById('cd-label').innerHTML = '目標日就是今天！';
+        document.getElementById('cd-days').innerHTML = 'DAY';
+        document.getElementById('cd-unit').innerHTML = '0';
+      } else {
+        document.getElementById('cd-label').innerHTML = '目標日已過';
+        document.getElementById('cd-days').innerHTML = Math.abs(diffDays);
+        document.getElementById('cd-unit').innerHTML = '天';
+      }
+    }
+
+    // ====== 2. 時鐘與日期 ======
+    function updateClock() {
+      var now = new Date();
+      var year = now.getFullYear();
+      var month = now.getMonth() + 1;
+      var day = now.getDate();
+      var weekday = WEEKDAYS[now.getDay()];
+
+      document.getElementById('date').innerHTML = year + '/' + padZero(month) + '/' + padZero(day) + ' ' + weekday;
+      document.getElementById('clock').innerHTML = padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+      document.getElementById('seconds').innerHTML = padZero(now.getSeconds());
+
+      if (day !== lastRenderedDay) {
+        lastRenderedDay = day;
+        updateCountdown();
+      }
+    }
+
+    // ====== 3. 天氣（Open-Meteo） ======
+    function parseWeatherCode(code) {
+      if (code === 0) return { icon: '☀️', text: '晴朗無雲' };
+      if (code === 1 || code === 2) return { icon: '⛅', text: '晴時多雲' };
+      if (code === 3) return { icon: '☁️', text: '陰天' };
+      if (code === 45 || code === 48) return { icon: '🌫️', text: '起霧' };
+      if (code >= 51 && code <= 55) return { icon: '🌦️', text: '毛毛雨' };
+      if (code >= 61 && code <= 65) return { icon: '🌧️', text: '下雨' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', text: '陣雨' };
+      if (code >= 95) return { icon: '⛈️', text: '雷陣雨' };
+      return { icon: '⛅', text: '多雲' };
+    }
+
+    function fetchWeather() {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat +
+                '&longitude=' + CONFIG.lon +
+                '&current_weather=true' +
+                '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+                '&timezone=Asia%2FTaipei';
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            var current = data.current_weather;
+            var daily = data.daily;
+            var info = parseWeatherCode(current.weathercode);
+
+            document.getElementById('w-icon').innerHTML = info.icon;
+            document.getElementById('w-temp').innerHTML = Math.round(current.temperature) + '°C';
+            document.getElementById('w-desc').innerHTML = info.text;
+
+            var maxT = Math.round(daily.temperature_2m_max[0]);
+            var minT = Math.round(daily.temperature_2m_min[0]);
+            var rainProb = daily.precipitation_probability_max[0];
+
+            document.getElementById('w-range').innerHTML = maxT + '° / ' + minT + '°';
+            document.getElementById('w-rain').innerHTML = (rainProb !== null ? rainProb : '--') + '%';
+
+            var now = new Date();
+            document.getElementById('w-updated').innerHTML = '更新：' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    // ====== 4. 跨網域 XHR 工具（含備援代理） ======
+    function fetchWithProxy(targetUrl, onSuccess, onError) {
+      var proxies = [
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+        'https://corsproxy.io/?' + encodeURIComponent(targetUrl)
+      ];
+
+      function tryProxy(index) {
+        if (index >= proxies.length) {
+          onError();
+          return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', proxies[index], true);
+        xhr.timeout = 12000;
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status === 200 && xhr.responseText) {
+              try {
+                var parsed = JSON.parse(xhr.responseText);
+                onSuccess(parsed);
+              } catch (e) {
+                tryProxy(index + 1);
+              }
+            } else {
+              tryProxy(index + 1);
+            }
+          }
+        };
+        xhr.onerror = function () { tryProxy(index + 1); };
+        xhr.ontimeout = function () { tryProxy(index + 1); };
+        xhr.send();
+      }
+
+      tryProxy(0);
+    }
+
+    // 抓取台股前 10 大成交量（臺灣證交所 OpenAPI）
+    function fetchTWStocks() {
+      var twseUrl = 'https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX20';
+      fetchWithProxy(twseUrl, function (data) {
+        if (data && data.length > 0) {
+          var list = [];
+          var limit = data.length < 10 ? data.length : 10;
+          for (var i = 0; i < limit; i++) {
+            var item = data[i];
+            var shares = parseInt((item.TradeVolume || '0').replace(/,/g, ''), 10);
+            var lots = Math.round(shares / 1000); // 股數換算為張數
+            var dir = item.Dir || '';
+            var changeVal = item.Change || '0.00';
+            var sign = '';
+            var colorClass = 'color-flat';
+
+            if (dir.indexOf('+') !== -1) {
+              sign = '+';
+              colorClass = 'color-red'; // 台股紅漲
+            } else if (dir.indexOf('-') !== -1) {
+              sign = '-';
+              colorClass = 'color-green'; // 台股綠跌
+            }
+
+            list.push({
+              rank: i + 1,
+              code: item.Code || '',
+              name: item.Name || '',
+              price: item.ClosingPrice || '--',
+              changeStr: sign + changeVal,
+              colorClass: colorClass,
+              volumeStr: formatNumber(lots)
+            });
+          }
+          stockData.tw = list;
+          var now = new Date();
+          stockUpdatedText.tw = '證交所更新 ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+          if (currentTab === 'tw') renderStockTable();
+        }
+      }, function () {
+        stockUpdatedText.tw = '台股連線逾時，稍後重試';
+        if (currentTab === 'tw') renderStockTable();
+      });
+    }
+
+    // 抓取美股前 10 大成交量（Yahoo Finance Most Actives）
+    function fetchUSStocks() {
+      var yahooUrl = 'https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?scrIds=most_actives&count=10';
+      fetchWithProxy(yahooUrl, function (data) {
+        if (data && data.finance && data.finance.result && data.finance.result[0] && data.finance.result[0].quotes) {
+          var quotes = data.finance.result[0].quotes;
+          var list = [];
+          var limit = quotes.length < 10 ? quotes.length : 10;
+          for (var i = 0; i < limit; i++) {
+            var q = quotes[i];
+            var pct = q.regularMarketChangePercent || 0;
+            var price = q.regularMarketPrice !== undefined ? q.regularMarketPrice.toFixed(2) : '--';
+            var volM = q.regularMarketVolume ? (q.regularMarketVolume / 1000000).toFixed(1) + 'M' : '--';
+            var colorClass = 'color-flat';
+            var sign = '';
+
+            if (pct > 0) {
+              sign = '+';
+              colorClass = 'color-green'; // 美股綠漲
+            } else if (pct < 0) {
+              colorClass = 'color-red'; // 美股紅跌
+            }
+
+            list.push({
+              rank: i + 1,
+              code: q.symbol || '',
+              name: q.shortName || q.longName || '',
+              price: price,
+              changeStr: sign + pct.toFixed(2) + '%',
+              colorClass: colorClass,
+              volumeStr: volM
+            });
+          }
+          stockData.us = list;
+          var now = new Date();
+          stockUpdatedText.us = '美股更新 ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+          if (currentTab === 'us') renderStockTable();
+        }
+      }, function () {
+        stockUpdatedText.us = '美股連線逾時，稍後重試';
+        if (currentTab === 'us') renderStockTable();
+      });
+    }
+
+    // 渲染表格
+    function renderStockTable() {
+      var tbody = document.getElementById('stock-tbody');
+      var list = stockData[currentTab];
+
+      document.getElementById('stock-updated').innerHTML = stockUpdatedText[currentTab];
+      document.getElementById('vol-header').innerHTML = currentTab === 'tw' ? '成交量(張)' : '成交量(股)';
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading-row">' + stockUpdatedText[currentTab] + '</td></tr>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var row = list[i];
+        html += '<tr>' +
+          '<td class="align-left">' +
+            '<span class="rank-num">' + row.rank + '</span>' +
+            '<span class="stock-code">' + row.code + '</span>' +
+            '<span class="stock-name">' + row.name + '</span>' +
+          '</td>' +
+          '<td class="price-text">' + row.price + '</td>' +
+          '<td class="' + row.colorClass + '">' + row.changeStr + '</td>' +
+          '<td class="vol-text">' + row.volumeStr + '</td>' +
+        '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+
+    // 切換頁籤（manual = true 時重置自動輪播計時器）
+    function switchTab(tab, manual) {
+      currentTab = tab;
+      document.getElementById('tab-tw').className = tab === 'tw' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('tab-us').className = tab === 'us' ? 'tab-btn active' : 'tab-btn';
+      renderStockTable();
+
+      if (manual) {
+        resetAutoSwitch();
+      }
+    }
+
+    function resetAutoSwitch() {
+      if (autoSwitchTimer) clearInterval(autoSwitchTimer);
+      autoSwitchTimer = setInterval(function () {
+        switchTab(currentTab === 'tw' ? 'us' : 'tw', false);
+      }, CONFIG.autoSwitchSeconds * 1000);
+    }
+
+    // ====== 初始化 ======
+    document.getElementById('city-name').innerHTML = CONFIG.cityName;
+    updateClock();
+    fetchWeather();
+    fetchTWStocks();
+    fetchUSStocks();
+    resetAutoSwitch();
+
+    setInterval(updateClock, 1000);
+    setInterval(fetchWeather, 1800000);   // 每 30 分鐘更新天氣
+    setInterval(fetchTWStocks, 900000);   // 每 15 分鐘更新台股
+    setInterval(fetchUSStocks, 900000);   // 每 15 分鐘更新美股
+  </script>
 </body>
 </html>
